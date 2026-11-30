@@ -218,28 +218,28 @@
 (function(){
   // ===== DATA: 日次ルーティンが書き換えるのはこのブロックだけ =====
   // 文章は毎回「置き換え」る。日時の見出しを付けて前回分に書き足さない。
-  const UPDATED = "2026-11-30 10:00";   // JST
+  const UPDATED = "2026-11-30 11:00";   // JST
   // ライブ取得(CoinGecko)に失敗したときだけ使う値
-  const MARKET = { price: 0.95, chg24h: null, chg7d: null };
+  const MARKET = { price: 0.93, chg24h: -1.6, chg7d: null };
   // 今の判断を1〜2文(80字程度まで)。毎回まるごと置き換える
-  const STANCE = "XRPは$0.93〜0.98で下げ止まりも反発力は乏しく、ETF流出とRLUSD縮小が継続。$0.95割れなら$0.84が次の下値目標。";
+  const STANCE = "XRPは$0.92台で11月25%超安が確定。デスクロスも週間ETFは3週ぶりに流入転換、レバレッジ低下で急落リスクは後退。12月は季節的に弱い点に注意。";
   // Claude の見立て。毎回まるごと置き換える。at は書いた時刻(JST)、stance は up / neutral / down
   const CLAUDE_VIEW = {
-    at: "2026-11-30 10:00", stance: "down",
-    head: "下げ止まり気配はあるが反発力は乏しく、ETF流出とRLUSD縮小の継続で下値警戒が続く",
+    at: "2026-11-30 11:00", stance: "down",
+    head: "ETF資金は改善したがデスクロス確定で地合いは弱く、12月の季節的な下落リスクに注意が必要",
     reasons: [
-      "ETF流出は11月を通じ継続、週間で8ヶ月ぶりの高水準に達した週もある",
-      "RLUSDは11/21の記録から縮小が続き、XRPとの連動の弱さが残る",
-      "CLARITY法は9/15のクローチャー不成立以降進展なく、規制明確化の材料待ち",
+      "週間ETFフローは11/23-27に3週ぶりの流入($698万)に転換",
+      "日足でデスクロス形成、11月は25%超安で近年でも低調な月に",
+      "レバレッジは2年来の低水準、12/1の10億XRPアンロックに供給圧力残る",
     ],
-    risk: "$0.95割れが続けば、ガウシアンチャネルが示す$0.84ゾーンへの接近リスクが高まる",
+    risk: "過去の大幅下落11月の翌12月は続落しやすい傾向、$0.85割れなら次の下値試しへ移るリスクがある",
   };
   // 今週の重要イベント。新しい順に最大5件
   const EVENTS = [
-    {"date":"2026-11-29","text":"ETF流出が再拡大、RLUSD時価総額も記録から縮小に転じ両輪とも軟調に(invezz.com、11/29)"},
+    {"date":"2026-11-29","text":"XRPが日足でデスクロスを形成、月間25%超安も週間ETFフローは3週ぶりに流入転換(u.today、kucoin.com、11/27-29)"},
+    {"date":"2026-11-28","text":"週間XRP現物ETFは+$698万の流入、3週続いた流出が一旦止まる(kucoin.com、11/28)"},
     {"date":"2026-11-27","text":"XRPは11月安値$0.86から$0.98まで反発したが$0.99突破に失敗、上値が重い(fxstreet.com、11/27)"},
     {"date":"2026-11-23","text":"50日線が200日線を下回るデスクロスが11/21に発生、節目は上$1.00〜$1.05・下$0.90〜$0.85(247wallst.com、11/23)"},
-    {"date":"2026-11-19","text":"主導役のMoreno上院議員、CLARITY法のレームダック内可決確率を『ゼロ』と明言(theblock.co、11/19)"},
     {"date":"2026-12-01","text":"Rippleの次回月次エスクローアンロックで10億XRPが解放対象に(crypto.news、11/15)"},
   ];
   // 価格に効く材料。tier は d と s から: up→good / down&s<60→warn / down&s>=60→bad
@@ -248,12 +248,12 @@
     {"date":"2026-11-08","tier":"warn","t":"地政学リスク(イラン・ホルムズ海峡タンカー攻撃)による暗号資産市場全体の急落","s":55,"d":"down","status":"新規の確度の高い進展は確認されていない。地政学リスクによる逆風継続の位置づけに変化はない(複数データソース照会、11/8 09:00)。"},
     {"date":"2026-11-19","tier":"bad","t":"CLARITY Act(米国市場構造法案)の可決可否","s":88,"d":"down","status":"主導役のMoreno上院議員はレームダック内の可決確率を問われ『ゼロ』と明言、Hill下院議員もこの数週での成立に楽観的ではないと回答。規制当局の権限行使の是非では両者の見解が分かれると報道(theblock.co、複数データソース照会、11/19)。"},
     {"date":"2026-11-27","tier":"bad","t":"マクロ環境(米CPI上振れ・FRB利上げ観測・BTC相場全体)","s":62,"d":"down","status":"BTCが$60,000を割り込み、恐怖指数も9前後まで悪化、暗号資産市場全体が軟調(fool.com、coinjournal.net、複数データソース照会、11/27)。"},
-    {"date":"2026-11-29","tier":"warn","t":"テクニカル(短期トレンド・移動平均・デリバティブ)","s":55,"d":"down","status":"11/27に安値$0.86から$0.98まで反発したが$0.99突破に失敗、50日・100日移動平均線を下回る状態が続く(fxstreet.com、invezz.com、複数データソース照会、11/29)。"},
+    {"date":"2026-11-29","tier":"warn","t":"テクニカル(短期トレンド・移動平均・デリバティブ)","s":55,"d":"down","status":"11月終盤にデスクロスを形成、月間下落率は25%超に。一方レバレッジは2年来の低水準まで下げ、急落リスクはやや後退(u.today、複数データソース照会、11/29)。"},
     {"date":"2026-11-22","tier":"warn","t":"XRPレジャーのオンチェーン活動(アクティブユーザー数)の急減","s":42,"d":"down","status":"アクティブユーザー数が25万から9.2万へ約60%急減とXRPScanデータで報告。価格反発下での実需の弱さを示すシグナル(bitcoinfoundation.org、U.Today、11/22)。","desc":"オンチェーンのアクティブユーザー数は投機的トレーディング量と独立した実需の代理指標。価格が安値から戻す局面でのユーザー数急減は、戻りが実需ではなく短期トレーダー主導であることを示唆する。"},
     {"date":"2026-11-19","tier":"warn","t":"AI大型IPO(Anthropic等)による市場流動性吸収懸念","s":45,"d":"down","status":"Garlinghouse氏は11/19CNBCで、Anthropic IPOへの資金シフトは一時的とし、SpaceX上場後のBTC反発同様の暗号資産回復を予想。因果関係には他のアナリストから異論もある(decrypt.co、crypto.news、複数データソース照会、11/19)。","desc":"AI企業の大型上場が機関投資家の資金配分先として暗号資産と競合し、短期的な資金流出・デレバレッジを招いているとの見立て。因果関係の強さは市場関係者の間でも意見が分かれる一過性の需給要因。"},
     {"date":"2026-11-20","tier":"bad","t":"レバレッジ清算・フラッシュクラッシュのリスク","s":70,"d":"down","status":"週末の急落でロング$44M相当が清算され過去13ヶ月で最大規模に。過剰レバレッジは一巡した可能性(thecryptobasic.com、複数データソース照会、11/20)。"},
     {"date":"2026-11-23","tier":"warn","t":"ホエール(大口保有者)の動向:ミリオネアウォレット減少・取引所残高増加で分配シグナル","s":30,"d":"down","status":"11/10以降Binanceから$127M超の流出が続き16ヶ月続いた流入トレンドが反転、取引所残高は2年ぶり低水準に。取引所売却の兆候はなく保管シフトとの見方(en.coin-turk.com、複数データソース照会、11/23)。"},
-    {"date":"2026-11-29","tier":"warn","t":"現物XRP ETFへの資金流入 & SEC規制明確化","s":35,"d":"down","status":"11月のXRP ETFは月間ネット流出に転じた後も月末にかけ流出が再拡大、7ヶ月続いた流入トレンドの終了が長引く(fool.com、invezz.com、複数データソース照会、11/29)。"},
+    {"date":"2026-11-28","tier":"warn","t":"現物XRP ETFへの資金流入 & SEC規制明確化","s":30,"d":"down","status":"11月のXRP ETFは月間ネットでは流出(約$23.8M)に転じたが、11/23-27週は3週ぶりに+$698万の流入へ転換、7ヶ月続いた流入トレンドの終了は長引く(fool.com、kucoin.com、複数データソース照会、11/28)。"},
     {"date":"2026-09-17","tier":"good","t":"Ripple、Stripe/TempoのAIエージェント決済標準をXRP開発者キットに追加","s":22,"d":"up","status":"coindesk.com・en.coin-turk.com・kucoin.comは9/17、RippleがXRPレジャー向け開発者キット『XRPL AIスターターキット』をバージョン1.1へ更新し、StripeとTempoが策定したMachine Payments Protocol(MPP)・Open Wallet Standardに対応したと報道、AIエージェントがデータ・計算資源などのオンラインサービスへの支払いをXRP・RLUSDで行えるようになったと伝えた。ベータ版は秘密鍵にアクセスせず支払い上限・承認済み送金先などの制御を可能にするOpen Wallet Standard統合を備え、AnthropicのClaudeなどAIシステムとの連携も想定していると伝えた(coindesk.com、en.coin-turk.com、kucoin.com、9/17)。","desc":"AIエージェント同士の自動決済(マシンペイメント)分野でのXRP・RLUSD採用を広げる開発者向け基盤整備であり、即座の価格材料ではないが、決済ユースケースの裾野拡大を示す実需インフラ整備の一例として位置づけられる。ソフトウェアは現時点でベータ・テスト段階。"},
     {"date":"2026-10-28","tier":"good","t":"XRPレジャーの決済実需とネットワーク収益構造","s":64,"d":"up","status":"kucoin.com・cryptobriefing.com・coinpaper.com・cryptoslate.comは10/28、Ripple Swell 2026(NYC)でRippleが決済・カストディ・ステーブルコイン・プライムブローカレッジ・トレジャリー事業の拡大により2026年末までに年率$900M規模の製品収益ランレートを見込むと発表したと報道。連携する機関・企業数は年初から3倍の1,700超に達し、RLUSDの市場規模は$2.6Bに達したという。なお同時期の報道はXRP価格が年初来で約-28.8%下落と対比的に伝えている(ランレートは実現済み収益ではない点に留意)(kucoin.com、cryptobriefing.com、複数データソース照会、10/30 03:00)。"},
     {"date":"2026-11-29","tier":"good","t":"RLUSD / Open USD ステーブルコイン拡大","s":60,"d":"up","status":"RLUSD時価総額は11/21の記録$2.87Bから続落、XRPは$1割れ圏が続き連動の弱さがなお目立つ(invezz.com、複数データソース照会、11/29)。"},
@@ -272,7 +272,8 @@
   ];
   // 海外メディア。新しい順に最大10件、リンクは実在するものだけ
   const news = [
-    {"date":"2026-11-29","src":"Invezz","sentiment":"down","quote":"ETF流出が再拡大、RLUSD時価総額も記録から縮小に転じる。","note":"invezz.comは11/29、XRPのスポットETF流出が拡大し50日・100日移動平均線を下回る一方、RLUSDの時価総額も記録からやや縮小していると報道、短期は軟調継続との見方を伝えた(invezz.com、11/29)。","link":"https://invezz.com/news/2026/11/29/xrp-price-prediction-as-etf-outflows-rise-rlusd-market-cap-falls/"},
+    {"date":"2026-11-29","src":"U.Today","sentiment":"neutral","quote":"デスクロス確定も月末にかけレバレッジは2年来の低水準に。","note":"u.todayは11月終盤、XRPが日足でデスクロスを形成し月間下落率が25%超に達したと報道、一方でレバレッジは2年来の低水準まで下げ、12/1の10億XRPアンロックを控えた急落リスクはやや後退と伝えた(u.today、11/29)。","link":"https://u.today/xrp-completes-death-cross-after-25-drop-as-november-ends-will-slide-continue"},
+    {"date":"2026-11-28","src":"Kucoin","sentiment":"up","quote":"週間XRP現物ETFが3週ぶりに流入転換、+$698万。","note":"kucoin.comは、11/23-27週の米国XRP現物ETFが+$698万の週間ネット流入を記録し3週続いた流出が止まったと報道、BitwiseとFranklin TempletonのXRPZが流入を主導したと伝えた(kucoin.com、11/28)。","link":"https://www.kucoin.com/news/flash/xrp-spot-etfs-see-6-98m-net-inflow-ending-three-week-outflow-streak"},
     {"date":"2026-11-28","src":"TokenPost","sentiment":"down","quote":"11月は2013年以来最悪の月間下落に、12月も波乱のリスクが残る。","note":"tokenpost.comは11/28、XRPが11月に急落し2013年以来最悪の月間パフォーマンスになる見通しだと報道、過去に大幅下落した11月の多くは翌12月も続落したと伝えた(tokenpost.com、11/28)。","link":"https://www.tokenpost.com/news/investing/64250"},
     {"date":"2026-11-28","src":"The Motley Fool","sentiment":"down","quote":"RLUSD拡大もXRPは$1割れ、ETFは月間ネットで流出に転換。","note":"fool.comは11/28、RippleのRLUSDが人気拡大を続ける一方XRP自体は$1を下回って推移していると報道、スポットETFは月間ネットで約$23.8Mの流出に転じ7ヶ月続いた流入トレンドが止まったと伝えた(fool.com、11/28)。","link":"https://www.fool.com/investing/2026/11/28/ripples-stablecoin-is-surging-in-popularity-so-why-has-the-price-of-xrp-dipped-below-1/"},
     {"date":"2026-11-28","src":"CryptoBriefing","sentiment":"neutral","quote":"RLUSD供給が過去最高を記録、XRP自体は$1割れで対照的。","note":"cryptobriefing.comは11/28、RippleのRLUSD供給が過去最高水準に達した一方、XRP自体は$1を下回って推移していると報道、両者の『温度差』が広がっていると伝えた(cryptobriefing.com、11/28)。","link":"https://cryptobriefing.com/ripple-rlusd-record-supply-xrp-below-1/"},
@@ -280,7 +281,6 @@
     {"date":"2026-11-27","src":"U.Today","sentiment":"neutral","quote":"1時間足でゴールデンクロス形成、$0.888の安値から反発するも$0.99が重い。","note":"u.todayは11/27、XRPが11/25の安値$0.888から$0.985まで反発し短期(1時間足)の移動平均がゴールデンクロスを形成したと報道、$0.99を明確に超えられるかが$1回復の分水嶺になると伝えた(u.today、11/27)。","link":"https://u.today/xrp-completes-short-term-golden-cross-amid-thanksgiving-recovery-1-next"},
     {"date":"2026-11-27","src":"Bitcoin.com","sentiment":"down","quote":"Polymarketは$0.80到達に54%、年末にかけ厳しい値動きを予想。","note":"news.bitcoin.comは11/27、XRPが$0.9738で推移する中、Polymarketの予測市場参加者が2027年までに$0.80へ到達する確率を54%とみていると報道した(news.bitcoin.com、11/27)。","link":"https://news.bitcoin.com/price-predictions/prediction-markets-paint-brutal-year-end-picture-xrp-holders/"},
     {"date":"2026-11-27","src":"CoinJournal","sentiment":"down","quote":"恐怖指数が9まで悪化、2月以来の安値圏で$0.80への懸念。","note":"coinjournal.netは11/27、暗号資産市場のFear & Greed指数が9まで低下し2月以来の安値圏に入ったと報道、XRPは$0.80への下落リスクが高まっていると伝えた(coinjournal.net、11/27)。","link":"https://coinjournal.net/news/xrp-risks-crashing-to-0-80-as-extreme-fear-threatens-recovery/"},
-    {"date":"2026-11-25","src":"CoinTurk","sentiment":"down","quote":"XRP ETF資産が$1B割れ、11月の流出は$30.8Mに拡大。","note":"en.coin-turk.comは11/25、XRP現物ETFの資産規模が$1Bを割り込み$989Mまで縮小、11月の累計流出額が$30.8Mに達したと報道した(en.coin-turk.com、11/25)。","link":"https://en.coin-turk.com/xrp-spot-etf-outflows-hit-30-76-million-in-november-as-price-holds-near-0-94/"},
   ];
   // 保有と計画。xrp / avgCost / executed / cashJpy / ladderNo はユーザーの申告値なので、指示なしに変えない。
   // ルーティンが更新してよいのは buyZone と stopLine だけ。
