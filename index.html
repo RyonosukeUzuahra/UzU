@@ -218,28 +218,28 @@
 (function(){
   // ===== DATA: 日次ルーティンが書き換えるのはこのブロックだけ =====
   // 文章は毎回「置き換え」る。日時の見出しを付けて前回分に書き足さない。
-  const UPDATED = "2026-12-15 03:06";   // JST
+  const UPDATED = "2026-12-15 09:06";   // JST
   // ライブ取得(CoinGecko)に失敗したときだけ使う値
   const MARKET = { price: 0.78, chg24h: null, chg7d: -0.8 };
   // 今の判断を1〜2文(80字程度まで)。毎回まるごと置き換える
-  const STANCE = "XRPは$0.78圏で弱気基調が継続、$0.80の壁を越えられず。Upholdの担保融資開始等はあるが地合いは依然重い。";
+  const STANCE = "XRPは$0.77〜0.79で弱気継続、$0.80の壁を越えられず。長期支持線割れの分析も浮上しETF流出が重荷。$0.75割れは警戒。";
   // Claude の見立て。毎回まるごと置き換える。at は書いた時刻(JST)、stance は up / neutral / down
   const CLAUDE_VIEW = {
-    at: "2026-12-15 03:06", stance: "down",
-    head: "$0.80台の壁を越えられず、市場全体の極度の弱気心理の中でレンジ下限を試す展開とみる",
+    at: "2026-12-15 09:06", stance: "down",
+    head: "ETF流出と長期支持線割れの観測が重なり、$0.80台を回復できないもみ合いの下振れが続くとみる",
     reasons: [
-      "時間足レベルでも売り圧力を解消できず$0.78割れ圏で推移",
-      "Binance建てXRPの30日ボラティリティ指数が急伸し清算リスクが上昇",
-      "Upholdの担保融資開始など実需材料はあるが規模はまだ小さい",
+      "$0.80〜0.86の抵抗を回復できず2024年来の支持線割れ観測も浮上",
+      "12月のXRP ETFは流出継続、月間流出が過去最大規模に接近",
+      "CLARITY Actは本会議採決の予定なくSEC/CFTC主導路線に軸足",
     ],
-    risk: "レバレッジの積み上がりによるフラッシュクラッシュ的な急落に注意",
+    risk: "ETF流出とレバレッジ清算が重なれば$0.75の支持を割り込む急落リスクに注意",
   };
   // 今週の重要イベント。新しい順に最大5件
   const EVENTS = [
-    {"date":"2026-12-14","text":"XRPは$0.78割れ圏で弱気基調、時間足の売り圧力を解消できず(cryptonomist.ch、12/14)"},
-    {"date":"2026-12-13","text":"XRP週足終値$0.78(-0.8%)、年初来-57.5%で推移(247wallst.com、12/13)"},
-    {"date":"2026-12-12","text":"ホエールのBinance流入は前年比97%減、XRP/BTCは4週連続上昇(benzinga.com、12/12)"},
-    {"date":"2026-12-11","text":"12月のXRP ETF週間流出$32M、資産残高$858Mへ縮小(xrp-insights.com、12/11)"},
+    {"date":"2026-12-14","text":"XRP、2024年来の長期支持線割れとの分析が浮上、ETF流出下で上値重い(thecryptobasic.com、12/14)"},
+    {"date":"2026-12-14","text":"RLUSD時価総額$3.0Bへ拡大、イーサリアム建てが72.5%で構造変わらず(bravenewcoin.com、12/14)"},
+    {"date":"2026-12-12","text":"ビットコインETFは週間+$571M流入、6週ぶりに流出から反転(theblock.co、12/12)"},
+    {"date":"2026-12-11","text":"XRP ETF、12月流出が月間過去最大の$31.12Mに接近(cryptobriefing.com、12/11)"},
     {"date":"2026-12-10","text":"Upholdが米国でXRP担保RLUSD融資を開始、Flare基盤を活用(thecryptobasic.com、12/10)"},
   ];
   // 価格に効く材料。tier は d と s から: up→good / down&s<60→warn / down&s>=60→bad
@@ -248,20 +248,20 @@
     {"date":"2026-11-08","tier":"warn","t":"地政学リスク(イラン・ホルムズ海峡タンカー攻撃)による暗号資産市場全体の急落","s":55,"d":"down","status":"新規の確度の高い進展は確認されていない。地政学リスクによる逆風継続の位置づけに変化はない(複数データソース照会、11/8 09:00)。"},
     {"date":"2026-12-13","tier":"bad","t":"CLARITY Act(米国市場構造法案)の可決可否","s":88,"d":"down","status":"本会議採決の予定はなく、Ripple法務責任者は規制当局(SEC/CFTC)主導路線へ軸足を移すと表明。2028年1月までの成立確率は予測市場指標で17%(theblock.co、defirate.com、12/2〜13)。"},
     {"date":"2026-12-09","tier":"warn","t":"マクロ環境(米CPI上振れ・FRB利上げ観測・BTC相場全体)","s":58,"d":"down","status":"FOMCは12/9に0.25%利上げ(4.00〜4.25%)を決定。Warsh議長のタカ派発言を受けBTCは$50,000割れ、清算額は$4.71億超に達した(coinalertnews.com、複数データソース照会、12/9)。"},
-    {"date":"2026-12-13","tier":"bad","t":"テクニカル(短期トレンド・移動平均・デリバティブ)","s":62,"d":"down","status":"週足終値$0.78(-0.8%)、年初来では-57.5%。抵抗$0.80〜0.81・$0.911、50日線は$1.01付近で上値重い(247wallst.com、複数データソース照会、12/13)。"},
+    {"date":"2026-12-14","tier":"bad","t":"テクニカル(短期トレンド・移動平均・デリバティブ)","s":66,"d":"down","status":"$0.77〜0.79圏、支持$0.75〜0.78・抵抗$0.80〜0.86。2024年来の長期支持線を割り込んだとの分析も浮上(blockchain.news、thecryptobasic.com、12/14)。"},
     {"date":"2026-12-10","tier":"warn","t":"現物需要の弱さ(スポット売り優勢・取引所買い比率低下)","s":40,"d":"down","status":"Binanceの買い手比率が30日平均を下回り、売り主導の商いが継続。反発局面でも現物の実需の裏付けは乏しいとの分析(cryptoslate.com、12/10)。","desc":"レバレッジ主導の値動きとは別に、現物(スポット)市場での実需買いの強さを示す指標。戻りが短期トレーダー主導か実需主導かを見分ける材料となる。"},
     {"date":"2026-12-06","tier":"bad","t":"NSAの量子暗号(ポスト量子)勧告による暗号資産全面安とXRPの急落","s":62,"d":"down","status":"Ripple CEOが量子耐性移行の目標年を2028年から2027年に前倒しし『2028年ではもう遅い』と説明、XRPは$0.65安値から$0.74まで戻している(decrypt.co、複数データソース照会、12/5〜6)。","desc":"XRPレジャー固有の脆弱性が実証されたわけではなく、将来の量子コンピュータが現行の暗号方式を破る可能性への先回り的な警戒感が市場全体のリスク回避を招いた構図。Rippleは2028年の完全対応を目標とする量子耐性移行計画(2026/4/20公表)の緊急フェーズを前倒しし、旧方式の署名を段階的に無効化して量子耐性アカウントへ移行させる対応を進めている。実際に量子計算機が鍵を破った事実は確認されておらず、テクニカル要因と連動した心理的な売りが主導とみられる。"},
     {"date":"2026-11-22","tier":"warn","t":"XRPレジャーのオンチェーン活動(アクティブユーザー数)の急減","s":42,"d":"down","status":"アクティブユーザー数が25万から9.2万へ約60%急減とXRPScanデータで報告。価格反発下での実需の弱さを示すシグナル(bitcoinfoundation.org、U.Today、11/22)。","desc":"オンチェーンのアクティブユーザー数は投機的トレーディング量と独立した実需の代理指標。価格が安値から戻す局面でのユーザー数急減は、戻りが実需ではなく短期トレーダー主導であることを示唆する。"},
     {"date":"2026-12-13","tier":"bad","t":"レバレッジ清算・フラッシュクラッシュのリスク","s":64,"d":"down","status":"Binance建てXRPの30日ボラティリティ指数が66.4%上昇し0.8106まで急伸、レバレッジトレーダーの清算リスクが高まっていると報じられた。新規の連鎖清算は確認されていない(bitrss.com、複数データソース照会、12/13)。"},
     {"date":"2026-12-12","tier":"warn","t":"ホエール(大口保有者)の動向:ミリオネアウォレット減少・取引所残高増加で分配シグナル","s":20,"d":"down","status":"大口のBinance流入は前年同期比97%減、XRP/BTCは4週連続上昇でパニック売りの兆候はないとの分析(benzinga.com、12/12)。"},
-    {"date":"2026-12-13","tier":"warn","t":"現物XRP ETFへの資金流入 & SEC規制明確化","s":50,"d":"down","status":"週間ETF流出は$32.0M(12/5週、Week50)、12月の資産残高は$858Mまで縮小、累計流入は$1.76B(xrp-insights.com、cryptobriefing.com、12/11〜13)。"},
+    {"date":"2026-12-12","tier":"warn","t":"現物XRP ETFへの資金流入 & SEC規制明確化","s":54,"d":"down","status":"12月のXRP ETF流出が$31.12Mまで拡大し月間過去最大に接近。対照的にビットコインETFは週間+$571Mで6週ぶりに流出から反転(cryptobriefing.com、theblock.co、12/11〜12)。"},
     {"date":"2026-12-11","tier":"warn","t":"XRP保有大手(Evernorth等)の評価損拡大、機関保有者にも価格安が打撃","s":45,"d":"down","status":"SBI系Evernorthの評価損が$113M超に拡大、株価も急落し機関保有者のバランスシートへの打撃が強まっている(protos.com、12/11)。","desc":"XRPを財務戦略として大量保有する上場企業(Evernorth等)は株価・資金調達力がXRP価格に連動するため、相場下落が企業側の買い余力を縛る波及経路になり得る。"},
     {"date":"2026-10-28","tier":"good","t":"XRPレジャーの決済実需とネットワーク収益構造","s":64,"d":"up","status":"kucoin.com・cryptobriefing.com・coinpaper.com・cryptoslate.comは10/28、Ripple Swell 2026(NYC)でRippleが決済・カストディ・ステーブルコイン・プライムブローカレッジ・トレジャリー事業の拡大により2026年末までに年率$900M規模の製品収益ランレートを見込むと発表したと報道。連携する機関・企業数は年初から3倍の1,700超に達し、RLUSDの市場規模は$2.6Bに達したという。なお同時期の報道はXRP価格が年初来で約-28.8%下落と対比的に伝えている(ランレートは実現済み収益ではない点に留意)(kucoin.com、cryptobriefing.com、複数データソース照会、10/30 03:00)。"},
-    {"date":"2026-12-13","tier":"good","t":"RLUSD / Open USD ステーブルコイン拡大","s":60,"d":"up","status":"RLUSD時価総額は$2.92Bで推移、XRPレジャー建ては$737M(25%)にとどまりイーサリアム建て$2.18Bが中心(coinpaper.com、xrp-insights.com、12/10〜13)。"},
+    {"date":"2026-12-14","tier":"good","t":"RLUSD / Open USD ステーブルコイン拡大","s":60,"d":"up","status":"RLUSD時価総額は$3.0Bへ拡大、XRPレジャー建ては約27.5%(約$825M)にとどまりイーサリアム建てが72.5%中心(bravenewcoin.com、12/14)。"},
     {"date":"2026-11-16","tier":"warn","t":"保有者団体によるエスクロー31.1億XRP焼却要求とRippleの対応姿勢","s":20,"d":"down","status":"保有者団体『Make XRP Great Again』が11/16、公開書簡でエスクロー保有31.1億XRPを2027年3月末までに焼却するようRippleに要求、Ripple側の公式回答は確認されていない(crypto.news、bitcoinworld.co.in、複数データソース照会、11/16)。","desc":"Rippleのエスクローはネットワークのバリデーター合意なしに単独で焼却できない設計で、要求どおりの実現は保証されない。価格への直接インパクトは限定的だが、保有者コミュニティとRippleの関係悪化を示すガバナンス面のノイズ要因として位置づけられる。"},
     {"date":"2026-12-01","tier":"warn","t":"エスクロー月次アンロック(2026年最終・10本目・10億XRP)","s":33,"d":"down","status":"12/1、2026年最後の月次アンロックで4件の契約から10億XRPが解放。finbold.comは例年のパターンに従い未使用分は再エスクローされる見込みと報道、価格反応は限定的(crypto.news、finbold.com、複数データソース照会、12/1)。"},
     {"date":"2026-12-11","tier":"warn","t":"Rippleの新クレジット事業、XRPを担保にしたレンディング(2027年稼働予定)","s":45,"d":"down","status":"バリデーターが12/1に支持を撤回済みで本稼働は延期が確定。後払い金利の不備修正と2週連続80%支持待ちの状態(coingape.com、cryptobriefing.com、12/1〜11)。","desc":"24/7 Wall Stは10/19、Rippleが進めるXRPL上のレンディング機能拡張(XLS-66/65関連アップグレード)についてバリデーター投票が29票中19票の賛成にとどまり、承認に必要な水準まであと10票不足していると報じた。可決時期は依然不透明だが、制度化に向けた動き自体は継続しているとみられる(247wallst.com、10/19)。kucoin.com・thecoinrepublic.com・coinpedia.orgは10/3、Ripple社長Monica Long氏がXRP Seoul 2026で、XRPをレンディングプール内の担保として用い決済事業者(マネートランスファー企業等)向けの短期クレジットを提供する新事業を2027年に稼働させる計画を明らかにしたと報道、『活性化を目標に信用関連のパイロットを運用中』と発言、Ripple・Clearpool・CicadaがXRPL上のレンディング市場(機関投資家向け・RLUSD関連)を試験運用していると伝えた(kucoin.com、thecoinrepublic.com、coinpedia.org、247wallst.com、10/3)。247wallst.comは10/4、この仕組みはXRPが決済を素早く通過して循環に戻る従来のブリッジ資産的役割とは異なり、担保としてプールに留まり続ける長期的な需要源になり得ると分析、もっとも稼働は2027年以降であり即座の価格材料ではないとも伝えた(247wallst.com、10/4)。"},
-    {"date":"2026-12-10","tier":"warn","t":"銀行がXRPでなくRLUSD/法定通貨で決済する傾向","s":55,"d":"down","status":"RLUSDはイーサリアム建てが約$2.1B(72%)に達し、XRPレジャー建ては$764Mにとどまる。「ブリッジ資産論」への逆風は継続(coinpaper.com、12/10)。","desc":"大手銀がRippleNet経由でもRLUSD・フィアットを選好との分析。「XRP=ブリッジ資産」テーゼ最大のリスク。ただしRLUSD自体の流通量も5月ピークから約20%減と調整局面に入っており、代替リスクの短期的な進行速度はやや不透明。"},
+    {"date":"2026-12-14","tier":"warn","t":"銀行がXRPでなくRLUSD/法定通貨で決済する傾向","s":55,"d":"down","status":"RLUSDはイーサリアム建てが72.5%(時価総額$3.0B)に達し、XRPレジャー建ては27.5%にとどまる。「ブリッジ資産論」への逆風は継続(bravenewcoin.com、12/14)。","desc":"大手銀がRippleNet経由でもRLUSD・フィアットを選好との分析。「XRP=ブリッジ資産」テーゼ最大のリスク。ただしRLUSD自体の流通量も5月ピークから約20%減と調整局面に入っており、代替リスクの短期的な進行速度はやや不透明。"},
     {"date":"2026-12-01","tier":"good","t":"日本でXRP担保の円融資が拡大(Fintertech・SBI VC Trade)","s":48,"d":"up","status":"Fintertechが12/1よりXRP担保の円融資(¥5000万〜5億、年率4.0〜6.8%)を開始。SBI VC Tradeも貸金業登録を完了し2027年にXRP等担保の円融資へ参入予定(coinotag.com、thecryptobasic.com、12/1)。","desc":"XRPを売却せず保有したまま円資金を調達できる担保融資の枠組みが国内で広がりつつあり、現物の売り圧力を和らげ得る実需の代理指標。ただし融資規模は今のところ小さい。"},
     {"date":"2026-12-04","tier":"good","t":"XRPレジャーのセキュリティ強化リリース(xrpld 3.5.0)","s":30,"d":"up","status":"12/4、修正アメンドメントfixCleanup3_5_0を含むセキュリティ強化版xrpld 3.5.0が公開。メインネットでの有効化はバリデーター承認待ち(bitcoinworld.co.in、複数データソース照会、12/4〜6)。","desc":"台帳クローズ遅延の根本原因修正やP2Pネットワークの耐性強化を含み、インフラの技術的信頼性を高める材料。価格への直接効果は限定的だが、ネットワークの健全性を示す構造要因。"},
     {"date":"2026-10-15","tier":"good","t":"x402 Foundation参加 & Ripple Prime機関基盤拡大","s":53,"d":"up","status":"kucoin.com・theblock.co・news.bitcoin.com・cryptopotato.com・cryptoticker.ioは10/15、Ripple Primeが100以上の参照市場(株式・株価指数・ETF・貴金属・エネルギー・為替)を対象に24時間365日取引可能なRWA(現実資産)永久スワップを開始したと報道。Hyperliquid上でTrade.xyzが上場する永久先物を参照し、Ripple Primeが取引相手として機能、担保には(法域により利用可否は異なるものの)RLUSDも利用可能という。マーケットメイカーVirtu Americasが早期採用クライアントとして取引を開始したと伝えられる(kucoin.com、theblock.co、news.bitcoin.com、cryptopotato.com、複数データソース照会、10/15)。crypto.news・coindoo.comは8/28、Ripple PrimeがWall Street型の「Delta One」事業を立ち上げ、米国株・株価指数・暗号資産を横断するトータルリターンスワップを機関投資家向けに提供開始したと報道、規制資本$1B超を裏付けにヘッジファンド・資産運用会社を主要顧客に据え、既存プライムブローカーに対抗する狙いと伝えた(crypto.news、coindoo.com、8/28)。AIエージェント決済が140万件超に拡大、Ripple Prime収益は買収後3倍(Benzinga、7/21)。coindesk.com・ripple.comは8/19、Ripple Primeが償還2031年・クーポン8.25%の優先無担保社債$275Mを私募発行しKBRAから投資適格のBBB格付けを取得したと報道、5月のNeuberger Specialty Financeからの$2億与信枠に続く伝統的な社債による資金調達で米国プライムブローカレッジ事業を拡大すると伝えた(coindesk.com、ripple.com、8/19)","desc":"RippleがVisa・Mastercard等と並ぶプレミアムメンバーとして参画したAIエージェント決済規格「x402」は、XRPL AI Starter Kit公開から4週間で140万件超のエージェント決済(1件$0.0002)を記録。7/20にはJPMorgan・Mastercard・Ondo Financeとの提携で、Ondoの短期米国債ファンド(OUSG)をXRPレジャー上でトークン化しほぼリアルタイムのクロスボーダー償還を行うパイロットを完了(JPMorganのKinexysが法定通貨側を処理、CryptoSlate)。機関向けブローカレッジ子会社Ripple Prime(旧Hidden Road)は買収後に収益が3倍に伸び年間清算高は$3兆を突破、機関顧客300超の規模に。国際CEOのMichael Higgins氏は担保・流動性・決済がブロックチェーン網へ移行する「ウォール街2.0」の基盤構築を進めていると発言、Neuberger Specialty Financeから$2億の与信枠も確保(Benzinga、7/21)。新設の「XRP担保証書」により機関投資家はXRPを売却せずCME先物などの米ドル建て信用枠を確保できるようになり、XRPが決済資産から機関担保資産へと用途を広げつつある。Rippleは7/22、CNBC/Statista「世界のフィンテック企業トップ」に4年連続で選出された。英大手資産運用会社Aviva Investorsは7/29、RippleおよびKomainu(カストディ)・Licuido(トークナイゼーション基盤)と組みUSD Liquidity FundのトークナイズドシェアクラスをXRPレジャー上で稼働、資産はBNY Mellonが保管し、アイルランド中央銀行が承認した初のトークン化ファンド構造として他の資産運用会社への先例となった(crypto.news、cryptonews.net、7/29)。CoinDesk・Ripple公式は8/19、Ripple Primeが米国プライムブローカレッジ事業拡大の資金として、Piper Sandlerを主幹事に償還2031年・クーポン8.25%の優先無担保社債$275Mを私募発行し、KBRAから投資適格のBBB格付けを取得したと報道。トークン発行ではなく通常の社債による資金調達である点が特徴で、5月に確保したNeuberger Specialty Financeからの$2億与信枠に続く資金調達となった(coindesk.com、ripple.com、8/19)。"},
@@ -272,14 +272,14 @@
   ];
   // 海外メディア。新しい順に最大10件、リンクは実在するものだけ
   const news = [
+    {"date":"2026-12-14","src":"The Crypto Basic","sentiment":"down","quote":"XRP、2024年来の長期支持線割れとの分析が浮上。","note":"thecryptobasic.comは、XRPが2024年のブレイクアウト以来維持してきた長期支持線を割り込んだとの分析が出ており、トレンド継続への脅威になっていると報じた。","link":"https://thecryptobasic.com/2026/12/14/xrp-2024-breakout-comes-under-threat-after-price-loses-multi-year-support/"},
+    {"date":"2026-12-14","src":"Bravenewcoin","sentiment":"neutral","quote":"RLUSD時価総額$3Bへ、イーサリアムが供給の72.5%。","note":"bravenewcoin.comは、RLUSDの時価総額が$3Bに達した一方でイーサリアム建てが72.5%を占め、XRPレジャー建ては少数派にとどまる中でXRPは$0.78圏で苦戦していると報じた。","link":"https://bravenewcoin.com/insights/ripples-rlusd-market-cap-hits-3b-ethereum-holds-72-5-of-supply-as-xrp-struggles-near-0-78"},
     {"date":"2026-12-14","src":"Cryptonomist","sentiment":"down","quote":"XRPは弱気トレンド継続、時間足の売り圧力を解消できるか焦点。","note":"cryptonomist.chは、XRPが日足移動平均線を下回って推移し、時間足レベルの売り圧力を解消できるかが当面の焦点になっていると分析した。","link":"https://en.cryptonomist.ch/2026/12/14/xrp-price-can-clear-hourly-selling-pressure-december-14-2026/"},
     {"date":"2026-12-13","src":"24/7 Wall St.","sentiment":"down","quote":"XRPは年初来-57.5%、2026年の損失回復には大幅上昇が必要。","note":"247wallst.comは、XRPが$0.78圏で年初来約57.5%下落しており、年初水準を回復するには相応の上昇が必要になると分析した。","link":"https://247wallst.com/investing/cryptocurrency/2026/12/13/how-much-would-xrp-need-to-gain-to-recover-its-2026-losses/"},
-    {"date":"2026-12-13","src":"XRP Insights","sentiment":"down","quote":"週間ETF流出$32M、RLUSDはイーサリアム建てが中心。","note":"xrp-insights.comは、Week50(12/5週)のXRP ETFが-39.6M XRP(約-$32.0M)の流出となり、XRPは週足$0.78(-0.8%)で終えたと報告。RLUSDは$2.92Bのうち$737M(25%)がXRPレジャー建てにとどまると伝えた。","link":"https://xrp-insights.com/news/xrp-supply-report-2026-12-13"},
-    {"date":"2026-12-13","src":"Blockchain.News","sentiment":"down","quote":"XRPは$0.79圏、抵抗$0.80〜0.81が上値を抑える。","note":"blockchain.newsは、XRPが$0.79で小動きし抵抗$0.80〜0.81が重く、RSI33.92・MACDも弱気で低出来高のリバウンドにとどまっていると報じた。","link":"https://blockchain.news/news/20261213-xrp-price-prediction-079-holds-while-080081-caps-the-rebound"},
+    {"date":"2026-12-12","src":"The Block","sentiment":"neutral","quote":"ビットコインETFは週間+$571M流入、6週ぶりに流出脱却。","note":"theblock.coは、ビットコイン現物ETFが週間+$571Mの流入となり6週連続の流出局面を脱したと報じた。XRPは引き続きETF流出が続き対照的な展開となっている。","link":"https://www.theblock.co/news/markets/2026-12-12-bitcoin-etfs-snap-six-week-outflow-streak-with-571-million-weekly-inflow-despite-friday-losses-455042"},
     {"date":"2026-12-12","src":"Benzinga","sentiment":"neutral","quote":"ホエールは動じず、XRPは対BTCで4週連続上昇。","note":"benzinga.comは、XRPの大口のBinance流入が前年比97%減でパニック売りの兆候はなく、XRP/BTCが4週連続で上昇し相対的な底堅さを示していると報じた。","link":"https://www.benzinga.com/crypto/cryptocurrency/26/12/63962947/xrp-gains-on-btc-for-4-straight-weeks-as-whales-dont-appear-to-be-panicking"},
     {"date":"2026-12-11","src":"Protos","sentiment":"down","quote":"SBI系Evernorthが評価損$113M超、株価も急落。","note":"protos.comは、SBIが開示した提出書類で、XRP財務会社Evernorthの保有株が$113M規模の評価損状態にあり、ナスダック上場株は取得コストから大幅に下回って推移していると報じた。","link":"https://protos.com/ripple-ally-sbi-down-113m-in-xrp-treasury-stock-evernorth/"},
     {"date":"2026-12-11","src":"CryptoBriefing","sentiment":"down","quote":"XRP ETF、12月流出が過去最大の$31.12Mに迫る。","note":"cryptobriefing.comは、CoinDeskの報道として、XRP現物ETFの12月流出が$31.12Mに達し3月の月間最大$31.16Mに迫っていると伝えた。","link":"https://cryptobriefing.com/xrp-spot-etfs-near-record-monthly-outflows/"},
-    {"date":"2026-12-11","src":"Bitcoinworld","sentiment":"down","quote":"XRPは$0.78に足止め、$1回復は2027年との見方。","note":"bitcoinworld.co.inは、XRPが12月に入り17.3%下落(11月は24.6%下落)し$0.77圏で推移、$1回復は早くても2027年との見方を伝えた。","link":"https://bitcoinworld.co.in/xrp-trapped-078-one-dollar-recovery-2027/"},
     {"date":"2026-12-10","src":"The Crypto Basic","sentiment":"up","quote":"UpholdがXRP担保のRLUSD融資を開始、Flareの基盤を活用。","note":"thecryptobasic.comは、Upholdが12/10より米国の一部対象州でXRP担保のRLUSD融資(上限$20万、返済期限なし)を開始、担保はFlareのFXRPを介したレンディング市場で運用されると報じた。","link":"https://thecryptobasic.com/2026/12/10/uphold-launches-xrp-backed-rlusd-loans-using-flares-collateral-infrastructure/"},
     {"date":"2026-12-10","src":"Invezz","sentiment":"down","quote":"XRPが安値から24%反発も不穏なシグナルが影を落とす。","note":"invezz.comは、XRPが年初来安値$0.646から24%反発し$0.79圏まで戻したが、ファンディングレートのマイナス化とホエール売りが反発の持続性に疑問を投げかけていると報じた。","link":"https://invezz.com/sg/news/2026/12/10/xrp-price-rebounds-24percent-but-a-troubling-signal-threatens-its-comeback/"},
   ];
