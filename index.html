@@ -218,37 +218,37 @@
 (function(){
   // ===== DATA: 日次ルーティンが書き換えるのはこのブロックだけ =====
   // 文章は毎回「置き換え」る。日時の見出しを付けて前回分に書き足さない。
-  const UPDATED = "2026-12-15 20:06";   // JST
+  const UPDATED = "2026-12-16 03:06";   // JST
   // ライブ取得(CoinGecko)に失敗したときだけ使う値
-  const MARKET = { price: 0.78, chg24h: null, chg7d: -0.8 };
+  const MARKET = { price: 0.74, chg24h: -5.5, chg7d: null };
   // 今の判断を1〜2文(80字程度まで)。毎回まるごと置き換える
-  const STANCE = "XRPは$0.77〜0.79で弱気継続、$0.80の壁を越えられず。長期支持線割れの分析も浮上しETF流出が重荷。$0.75割れは警戒。";
+  const STANCE = "XRPは$0.74前後まで続落、$0.75を割り込み弱気が加速。ビットコイン主導の市場全体安が重荷、$0.70割れは警戒。";
   // Claude の見立て。毎回まるごと置き換える。at は書いた時刻(JST)、stance は up / neutral / down
   const CLAUDE_VIEW = {
-    at: "2026-12-15 20:06", stance: "down",
-    head: "ETF流出・長期支持線割れに加え銀行系ステーブルコイン規則の確定も重なり、下値模索が続くとみる",
+    at: "2026-12-16 03:06", stance: "down",
+    head: "$0.75割れで下値模索が加速、ビットコイン主導の全面安が重荷となり短期は弱気優勢とみる",
     reasons: [
-      "$0.80〜0.86の抵抗を回復できず2024年来の支持線割れ観測も継続",
-      "12月のXRP ETFは流出継続、月間流出が過去最大規模に接近",
-      "FDICが銀行発行ステーブルコインの最終規則を承認、RLUSDとの競合環境が変化",
+      "$0.74圏まで続落、$0.77〜0.79の直近レンジを下に離脱",
+      "ビットコインが$45,000割れと市場全体が連れ安、XRP単独の材料ではない",
+      "ETF資金フローは強弱まちまちで、反発の明確な手がかりは乏しい",
     ],
-    risk: "ETF流出とレバレッジ清算が重なれば$0.75の支持を割り込む急落リスクに注意",
+    risk: "$0.70の節目を割り込めばレバレッジ清算を伴う投げ売りが連鎖するリスクに注意",
   };
   // 今週の重要イベント。新しい順に最大5件
   const EVENTS = [
+    {"date":"2026-12-15","text":"XRP、$0.74圏まで続落し$0.75割れ。ビットコインも$45,000割れで市場全体安(cryptoticker.io、12/15)"},
     {"date":"2026-12-14","text":"XRP、2024年来の長期支持線割れとの分析が浮上、ETF流出下で上値重い(thecryptobasic.com、12/14)"},
     {"date":"2026-12-14","text":"RLUSD時価総額$3.0Bへ拡大、イーサリアム建てが72.5%で構造変わらず(bravenewcoin.com、12/14)"},
     {"date":"2026-12-12","text":"ビットコインETFは週間+$571M流入、6週ぶりに流出から反転(theblock.co、12/12)"},
     {"date":"2026-12-11","text":"XRP ETF、12月流出が月間過去最大の$31.12Mに接近(cryptobriefing.com、12/11)"},
-    {"date":"2026-12-11","text":"FDIC理事会、銀行発行ステーブルコインのGENIUS Act最終規則を承認(theblock.co、12/11)"},
   ];
   // 価格に効く材料。tier は d と s から: up→good / down&s<60→warn / down&s>=60→bad
   const impacts = [
     {"date":"2026-11-04","tier":"warn","t":"Binance推定$58億〜$60億規模のハッキング疑惑による暗号資産市場全体の急落(史上最大規模の可能性)","s":25,"d":"down","status":"Binanceは11/4時点で被害資産の約98%を補填完了と発表、XRP含む主要資産の出金も段階的に再開済みで事件は収束局面入り(saharareporters.com、複数データソース照会、11/4)。","desc":"XRP固有の脆弱性ではなく、Binanceという特定の中央集権型取引所の鍵管理・コールドウォレット運用に起因する事件とみられ、XRPレジャー自体のプロトコルは侵害されていない。ただし業界最大手取引所での大規模流出は暗号資産全体のカウンターパーティリスク・取引所経由保有のリスクを再認識させる材料であり、短期的な価格・流動性への影響(出金停止によるXRPの取引所間アービトラージ阻害、ホエールの取引所離れ加速など)は無視できない。被害総額・Binanceの補償能力・SAFU基金の対応次第で、市場の受け止めは大きく変わる可能性がある。"},
     {"date":"2026-11-08","tier":"warn","t":"地政学リスク(イラン・ホルムズ海峡タンカー攻撃)による暗号資産市場全体の急落","s":55,"d":"down","status":"新規の確度の高い進展は確認されていない。地政学リスクによる逆風継続の位置づけに変化はない(複数データソース照会、11/8 09:00)。"},
     {"date":"2026-12-13","tier":"bad","t":"CLARITY Act(米国市場構造法案)の可決可否","s":88,"d":"down","status":"本会議採決の予定はなく、Ripple法務責任者は規制当局(SEC/CFTC)主導路線へ軸足を移すと表明。2028年1月までの成立確率は予測市場指標で17%(theblock.co、defirate.com、12/2〜13)。"},
-    {"date":"2026-12-09","tier":"warn","t":"マクロ環境(米CPI上振れ・FRB利上げ観測・BTC相場全体)","s":58,"d":"down","status":"FOMCは12/9に0.25%利上げ(4.00〜4.25%)を決定。Warsh議長のタカ派発言を受けBTCは$50,000割れ、清算額は$4.71億超に達した(coinalertnews.com、複数データソース照会、12/9)。"},
-    {"date":"2026-12-14","tier":"bad","t":"テクニカル(短期トレンド・移動平均・デリバティブ)","s":66,"d":"down","status":"$0.77〜0.79圏、支持$0.75〜0.78・抵抗$0.80〜0.86。2024年来の長期支持線を割り込んだとの分析も浮上(blockchain.news、thecryptobasic.com、12/14)。"},
+    {"date":"2026-12-15","tier":"bad","t":"マクロ環境(米CPI上振れ・FRB利上げ観測・BTC相場全体)","s":65,"d":"down","status":"ビットコインが$45,000を割り込み下落継続、XRPなど主要アルトも連れ安となっている(cryptoticker.io、12/15)。"},
+    {"date":"2026-12-15","tier":"bad","t":"テクニカル(短期トレンド・移動平均・デリバティブ)","s":70,"d":"down","status":"$0.74圏まで続落し$0.75を割り込む。支持$0.70〜0.74・抵抗$0.77〜0.80。ビットコイン主導の市場全体安と連動(cryptoticker.io、12/15)。"},
     {"date":"2026-12-10","tier":"warn","t":"現物需要の弱さ(スポット売り優勢・取引所買い比率低下)","s":40,"d":"down","status":"Binanceの買い手比率が30日平均を下回り、売り主導の商いが継続。反発局面でも現物の実需の裏付けは乏しいとの分析(cryptoslate.com、12/10)。","desc":"レバレッジ主導の値動きとは別に、現物(スポット)市場での実需買いの強さを示す指標。戻りが短期トレーダー主導か実需主導かを見分ける材料となる。"},
     {"date":"2026-12-06","tier":"bad","t":"NSAの量子暗号(ポスト量子)勧告による暗号資産全面安とXRPの急落","s":62,"d":"down","status":"Ripple CEOが量子耐性移行の目標年を2028年から2027年に前倒しし『2028年ではもう遅い』と説明、XRPは$0.65安値から$0.74まで戻している(decrypt.co、複数データソース照会、12/5〜6)。","desc":"XRPレジャー固有の脆弱性が実証されたわけではなく、将来の量子コンピュータが現行の暗号方式を破る可能性への先回り的な警戒感が市場全体のリスク回避を招いた構図。Rippleは2028年の完全対応を目標とする量子耐性移行計画(2026/4/20公表)の緊急フェーズを前倒しし、旧方式の署名を段階的に無効化して量子耐性アカウントへ移行させる対応を進めている。実際に量子計算機が鍵を破った事実は確認されておらず、テクニカル要因と連動した心理的な売りが主導とみられる。"},
     {"date":"2026-11-22","tier":"warn","t":"XRPレジャーのオンチェーン活動(アクティブユーザー数)の急減","s":42,"d":"down","status":"アクティブユーザー数が25万から9.2万へ約60%急減とXRPScanデータで報告。価格反発下での実需の弱さを示すシグナル(bitcoinfoundation.org、U.Today、11/22)。","desc":"オンチェーンのアクティブユーザー数は投機的トレーディング量と独立した実需の代理指標。価格が安値から戻す局面でのユーザー数急減は、戻りが実需ではなく短期トレーダー主導であることを示唆する。"},
@@ -272,6 +272,8 @@
   ];
   // 海外メディア。新しい順に最大10件、リンクは実在するものだけ
   const news = [
+    {"date":"2026-12-15","src":"CryptoTicker","sentiment":"down","quote":"ビットコイン主導の全面安でXRPも続落、$0.74圏まで下落。","note":"cryptoticker.ioは、ビットコインが$45,000を割り込む中でXRPも売られ$0.7412前後まで下落、前日来安値は$0.7365だったと報じた。","link":"https://cryptoticker.io/en/crypto-market-december-15-2026"},
+    {"date":"2026-12-15","src":"Crypto.news","sentiment":"down","quote":"ETF資金流出と売り圧力でXRPが一時6%下落。","note":"crypto.newsは、市場全体の売り圧力とETF資金流出が重なりXRPが一時6%下落したと報じ、資金フローが流入に転じるかが反発の鍵になると分析した。","link":"https://crypto.news/xrp-price-prediction-etf-outflows-selling-pressure/"},
     {"date":"2026-12-14","src":"The Crypto Basic","sentiment":"down","quote":"XRP、2024年来の長期支持線割れとの分析が浮上。","note":"thecryptobasic.comは、XRPが2024年のブレイクアウト以来維持してきた長期支持線を割り込んだとの分析が出ており、トレンド継続への脅威になっていると報じた。","link":"https://thecryptobasic.com/2026/12/14/xrp-2024-breakout-comes-under-threat-after-price-loses-multi-year-support/"},
     {"date":"2026-12-14","src":"Bravenewcoin","sentiment":"neutral","quote":"RLUSD時価総額$3Bへ、イーサリアムが供給の72.5%。","note":"bravenewcoin.comは、RLUSDの時価総額が$3Bに達した一方でイーサリアム建てが72.5%を占め、XRPレジャー建ては少数派にとどまる中でXRPは$0.78圏で苦戦していると報じた。","link":"https://bravenewcoin.com/insights/ripples-rlusd-market-cap-hits-3b-ethereum-holds-72-5-of-supply-as-xrp-struggles-near-0-78"},
     {"date":"2026-12-14","src":"Cryptonomist","sentiment":"down","quote":"XRPは弱気トレンド継続、時間足の売り圧力を解消できるか焦点。","note":"cryptonomist.chは、XRPが日足移動平均線を下回って推移し、時間足レベルの売り圧力を解消できるかが当面の焦点になっていると分析した。","link":"https://en.cryptonomist.ch/2026/12/14/xrp-price-can-clear-hourly-selling-pressure-december-14-2026/"},
@@ -280,8 +282,6 @@
     {"date":"2026-12-12","src":"Benzinga","sentiment":"neutral","quote":"ホエールは動じず、XRPは対BTCで4週連続上昇。","note":"benzinga.comは、XRPの大口のBinance流入が前年比97%減でパニック売りの兆候はなく、XRP/BTCが4週連続で上昇し相対的な底堅さを示していると報じた。","link":"https://www.benzinga.com/crypto/cryptocurrency/26/12/63962947/xrp-gains-on-btc-for-4-straight-weeks-as-whales-dont-appear-to-be-panicking"},
     {"date":"2026-12-11","src":"Protos","sentiment":"down","quote":"SBI系Evernorthが評価損$113M超、株価も急落。","note":"protos.comは、SBIが開示した提出書類で、XRP財務会社Evernorthの保有株が$113M規模の評価損状態にあり、ナスダック上場株は取得コストから大幅に下回って推移していると報じた。","link":"https://protos.com/ripple-ally-sbi-down-113m-in-xrp-treasury-stock-evernorth/"},
     {"date":"2026-12-11","src":"CryptoBriefing","sentiment":"down","quote":"XRP ETF、12月流出が過去最大の$31.12Mに迫る。","note":"cryptobriefing.comは、CoinDeskの報道として、XRP現物ETFの12月流出が$31.12Mに達し3月の月間最大$31.16Mに迫っていると伝えた。","link":"https://cryptobriefing.com/xrp-spot-etfs-near-record-monthly-outflows/"},
-    {"date":"2026-12-11","src":"The Block","sentiment":"neutral","quote":"FDIC理事会、銀行発行ステーブルコインの最終規則を承認。","note":"theblock.coは、FDIC理事会が12/10、GENIUS Act準拠で銀行子会社のステーブルコイン発行を認める最終規則を可決し2027/1/18に施行すると報じた。OCCに続く主要規則の確定で、RLUSDとの競合環境が制度面から変化する。","link":"https://www.theblock.co/news/regulation/2026-12-11-fdic-board-approves-final-rule-genius-act-454693"},
-    {"date":"2026-12-10","src":"The Crypto Basic","sentiment":"up","quote":"UpholdがXRP担保のRLUSD融資を開始、Flareの基盤を活用。","note":"thecryptobasic.comは、Upholdが12/10より米国の一部対象州でXRP担保のRLUSD融資(上限$20万、返済期限なし)を開始、担保はFlareのFXRPを介したレンディング市場で運用されると報じた。","link":"https://thecryptobasic.com/2026/12/10/uphold-launches-xrp-backed-rlusd-loans-using-flares-collateral-infrastructure/"},
   ];
   // 保有と計画。xrp / avgCost / executed / cashJpy / ladderNo はユーザーの申告値なので、指示なしに変えない。
   // ルーティンが更新してよいのは buyZone と stopLine だけ。
