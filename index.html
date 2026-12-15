@@ -218,19 +218,19 @@
 (function(){
   // ===== DATA: 日次ルーティンが書き換えるのはこのブロックだけ =====
   // 文章は毎回「置き換え」る。日時の見出しを付けて前回分に書き足さない。
-  const UPDATED = "2026-12-15 09:06";   // JST
+  const UPDATED = "2026-12-15 20:06";   // JST
   // ライブ取得(CoinGecko)に失敗したときだけ使う値
   const MARKET = { price: 0.78, chg24h: null, chg7d: -0.8 };
   // 今の判断を1〜2文(80字程度まで)。毎回まるごと置き換える
   const STANCE = "XRPは$0.77〜0.79で弱気継続、$0.80の壁を越えられず。長期支持線割れの分析も浮上しETF流出が重荷。$0.75割れは警戒。";
   // Claude の見立て。毎回まるごと置き換える。at は書いた時刻(JST)、stance は up / neutral / down
   const CLAUDE_VIEW = {
-    at: "2026-12-15 09:06", stance: "down",
-    head: "ETF流出と長期支持線割れの観測が重なり、$0.80台を回復できないもみ合いの下振れが続くとみる",
+    at: "2026-12-15 20:06", stance: "down",
+    head: "ETF流出・長期支持線割れに加え銀行系ステーブルコイン規則の確定も重なり、下値模索が続くとみる",
     reasons: [
-      "$0.80〜0.86の抵抗を回復できず2024年来の支持線割れ観測も浮上",
+      "$0.80〜0.86の抵抗を回復できず2024年来の支持線割れ観測も継続",
       "12月のXRP ETFは流出継続、月間流出が過去最大規模に接近",
-      "CLARITY Actは本会議採決の予定なくSEC/CFTC主導路線に軸足",
+      "FDICが銀行発行ステーブルコインの最終規則を承認、RLUSDとの競合環境が変化",
     ],
     risk: "ETF流出とレバレッジ清算が重なれば$0.75の支持を割り込む急落リスクに注意",
   };
@@ -240,7 +240,7 @@
     {"date":"2026-12-14","text":"RLUSD時価総額$3.0Bへ拡大、イーサリアム建てが72.5%で構造変わらず(bravenewcoin.com、12/14)"},
     {"date":"2026-12-12","text":"ビットコインETFは週間+$571M流入、6週ぶりに流出から反転(theblock.co、12/12)"},
     {"date":"2026-12-11","text":"XRP ETF、12月流出が月間過去最大の$31.12Mに接近(cryptobriefing.com、12/11)"},
-    {"date":"2026-12-10","text":"Upholdが米国でXRP担保RLUSD融資を開始、Flare基盤を活用(thecryptobasic.com、12/10)"},
+    {"date":"2026-12-11","text":"FDIC理事会、銀行発行ステーブルコインのGENIUS Act最終規則を承認(theblock.co、12/11)"},
   ];
   // 価格に効く材料。tier は d と s から: up→good / down&s<60→warn / down&s>=60→bad
   const impacts = [
@@ -266,9 +266,9 @@
     {"date":"2026-12-04","tier":"good","t":"XRPレジャーのセキュリティ強化リリース(xrpld 3.5.0)","s":30,"d":"up","status":"12/4、修正アメンドメントfixCleanup3_5_0を含むセキュリティ強化版xrpld 3.5.0が公開。メインネットでの有効化はバリデーター承認待ち(bitcoinworld.co.in、複数データソース照会、12/4〜6)。","desc":"台帳クローズ遅延の根本原因修正やP2Pネットワークの耐性強化を含み、インフラの技術的信頼性を高める材料。価格への直接効果は限定的だが、ネットワークの健全性を示す構造要因。"},
     {"date":"2026-10-15","tier":"good","t":"x402 Foundation参加 & Ripple Prime機関基盤拡大","s":53,"d":"up","status":"kucoin.com・theblock.co・news.bitcoin.com・cryptopotato.com・cryptoticker.ioは10/15、Ripple Primeが100以上の参照市場(株式・株価指数・ETF・貴金属・エネルギー・為替)を対象に24時間365日取引可能なRWA(現実資産)永久スワップを開始したと報道。Hyperliquid上でTrade.xyzが上場する永久先物を参照し、Ripple Primeが取引相手として機能、担保には(法域により利用可否は異なるものの)RLUSDも利用可能という。マーケットメイカーVirtu Americasが早期採用クライアントとして取引を開始したと伝えられる(kucoin.com、theblock.co、news.bitcoin.com、cryptopotato.com、複数データソース照会、10/15)。crypto.news・coindoo.comは8/28、Ripple PrimeがWall Street型の「Delta One」事業を立ち上げ、米国株・株価指数・暗号資産を横断するトータルリターンスワップを機関投資家向けに提供開始したと報道、規制資本$1B超を裏付けにヘッジファンド・資産運用会社を主要顧客に据え、既存プライムブローカーに対抗する狙いと伝えた(crypto.news、coindoo.com、8/28)。AIエージェント決済が140万件超に拡大、Ripple Prime収益は買収後3倍(Benzinga、7/21)。coindesk.com・ripple.comは8/19、Ripple Primeが償還2031年・クーポン8.25%の優先無担保社債$275Mを私募発行しKBRAから投資適格のBBB格付けを取得したと報道、5月のNeuberger Specialty Financeからの$2億与信枠に続く伝統的な社債による資金調達で米国プライムブローカレッジ事業を拡大すると伝えた(coindesk.com、ripple.com、8/19)","desc":"RippleがVisa・Mastercard等と並ぶプレミアムメンバーとして参画したAIエージェント決済規格「x402」は、XRPL AI Starter Kit公開から4週間で140万件超のエージェント決済(1件$0.0002)を記録。7/20にはJPMorgan・Mastercard・Ondo Financeとの提携で、Ondoの短期米国債ファンド(OUSG)をXRPレジャー上でトークン化しほぼリアルタイムのクロスボーダー償還を行うパイロットを完了(JPMorganのKinexysが法定通貨側を処理、CryptoSlate)。機関向けブローカレッジ子会社Ripple Prime(旧Hidden Road)は買収後に収益が3倍に伸び年間清算高は$3兆を突破、機関顧客300超の規模に。国際CEOのMichael Higgins氏は担保・流動性・決済がブロックチェーン網へ移行する「ウォール街2.0」の基盤構築を進めていると発言、Neuberger Specialty Financeから$2億の与信枠も確保(Benzinga、7/21)。新設の「XRP担保証書」により機関投資家はXRPを売却せずCME先物などの米ドル建て信用枠を確保できるようになり、XRPが決済資産から機関担保資産へと用途を広げつつある。Rippleは7/22、CNBC/Statista「世界のフィンテック企業トップ」に4年連続で選出された。英大手資産運用会社Aviva Investorsは7/29、RippleおよびKomainu(カストディ)・Licuido(トークナイゼーション基盤)と組みUSD Liquidity FundのトークナイズドシェアクラスをXRPレジャー上で稼働、資産はBNY Mellonが保管し、アイルランド中央銀行が承認した初のトークン化ファンド構造として他の資産運用会社への先例となった(crypto.news、cryptonews.net、7/29)。CoinDesk・Ripple公式は8/19、Ripple Primeが米国プライムブローカレッジ事業拡大の資金として、Piper Sandlerを主幹事に償還2031年・クーポン8.25%の優先無担保社債$275Mを私募発行し、KBRAから投資適格のBBB格付けを取得したと報道。トークン発行ではなく通常の社債による資金調達である点が特徴で、5月に確保したNeuberger Specialty Financeからの$2億与信枠に続く資金調達となった(coindesk.com、ripple.com、8/19)。"},
     {"date":"2026-10-28","tier":"good","t":"Rippleの信託銀行免許(OCC認可)","s":50,"d":"up","status":"Moody'sは10/28、Ripple National Trust Bankが管理するRLUSDに長期A2・短期P-1格付けを付与(リザーブカバレッジ約103%)したと報じられている。XRP価格への直接的な反応は限定的(複数データソース照会、10/28)。2025/12 条件付認可 → 2026/10/26 OCC最終承認(確定済)。news.bitcoin.com・ccn.comは10/26、Ripple National Trust Bankの設立が最終承認されたと報道、XRP価格の反応は限定的だった(news.bitcoin.com、ccn.com、10/26)。","desc":"RLUSD準備金のカストディが可能に。機関投資家のコンプライアンス障壁が低下。"},
-    {"date":"","tier":"good","t":"XRP Tokyo 2026 / アジア圏機関連携","s":45,"d":"up","status":"進行中","desc":"SBIが日本でRLUSD展開、大阪デジタル取引所で債券発行。年間$33兆規模の決済高予測を提示。kucoin.com・digitaltoday.co.krは、Ripple主催『XRP Seoul 2026』が本日10/3にソウルで開幕、Ripple社長Monica Long氏が登壇し3,000人超・100社超が参加予定と報道、Woori銀行・Kakao銀行・Kyobo証券も参加しトークン化金融・RLUSDクロスボーダー決済のセッションに登壇予定と伝えた(kucoin.com、digitaltoday.co.kr、9/28〜10/3)。"},
     {"date":"2026-03-31","tier":"good","t":"SEC訴訟の完全決着","s":40,"d":"up","status":"確定済 2026 Q1","desc":"控訴取り下げ、罰金$50M程度に圧縮。好材料だがすでに相当程度織り込み済み。"},
     {"date":"2026-12-10","tier":"good","t":"Upholdの米国向けXRP担保RLUSD融資サービス開始(Flare連携)","s":45,"d":"up","status":"12/10よりUpholdが米国の一部対象州でXRP担保RLUSD融資(上限$20万、返済期限なし)を提供開始。担保はFlareのFXRPを介しSentora運用のMorphoレンディング市場へ預け入れる仕組み(thecryptobasic.com、cryptobriefing.com、decrypt.co、12/10)。","desc":"XRPを売却せず保有したまま米ドル建て資金を調達できる担保融資の枠組みが海外でも拡大。日本のFintertech同様、現物売り圧力を和らげ得る実需の代理指標となり得るが、担保はラップド資産FXRPでありXRP本体とのparityが外れるリスクも内包する。"},
+    {"date":"2026-12-11","tier":"warn","t":"FDICが銀行発行ステーブルコインのGENIUS Act最終規則を承認、RLUSDとの競合環境","s":35,"d":"down","status":"FDIC理事会が12/10、銀行子会社のステーブルコイン発行承認手続き等を定める最終規則を可決。2027/1/18施行でOCCに続く2例目の主要規則確定、RLUSDとの制度面での競合が強まる(theblock.co、cryptobriefing.com、12/10〜11)。","desc":"GENIUS Act(2025年成立の米ステーブルコイン規制法)の実施細則がOCC・FDICで出揃いつつあり、銀行が自前のステーブルコインを発行しやすくなる環境が整う。RLUSDにとっては規制明確化による追い風である一方、資金力のある銀行勢による競合ステーブルコイン参入のハードルが下がる側面もある。"},
   ];
   // 海外メディア。新しい順に最大10件、リンクは実在するものだけ
   const news = [
@@ -280,8 +280,8 @@
     {"date":"2026-12-12","src":"Benzinga","sentiment":"neutral","quote":"ホエールは動じず、XRPは対BTCで4週連続上昇。","note":"benzinga.comは、XRPの大口のBinance流入が前年比97%減でパニック売りの兆候はなく、XRP/BTCが4週連続で上昇し相対的な底堅さを示していると報じた。","link":"https://www.benzinga.com/crypto/cryptocurrency/26/12/63962947/xrp-gains-on-btc-for-4-straight-weeks-as-whales-dont-appear-to-be-panicking"},
     {"date":"2026-12-11","src":"Protos","sentiment":"down","quote":"SBI系Evernorthが評価損$113M超、株価も急落。","note":"protos.comは、SBIが開示した提出書類で、XRP財務会社Evernorthの保有株が$113M規模の評価損状態にあり、ナスダック上場株は取得コストから大幅に下回って推移していると報じた。","link":"https://protos.com/ripple-ally-sbi-down-113m-in-xrp-treasury-stock-evernorth/"},
     {"date":"2026-12-11","src":"CryptoBriefing","sentiment":"down","quote":"XRP ETF、12月流出が過去最大の$31.12Mに迫る。","note":"cryptobriefing.comは、CoinDeskの報道として、XRP現物ETFの12月流出が$31.12Mに達し3月の月間最大$31.16Mに迫っていると伝えた。","link":"https://cryptobriefing.com/xrp-spot-etfs-near-record-monthly-outflows/"},
+    {"date":"2026-12-11","src":"The Block","sentiment":"neutral","quote":"FDIC理事会、銀行発行ステーブルコインの最終規則を承認。","note":"theblock.coは、FDIC理事会が12/10、GENIUS Act準拠で銀行子会社のステーブルコイン発行を認める最終規則を可決し2027/1/18に施行すると報じた。OCCに続く主要規則の確定で、RLUSDとの競合環境が制度面から変化する。","link":"https://www.theblock.co/news/regulation/2026-12-11-fdic-board-approves-final-rule-genius-act-454693"},
     {"date":"2026-12-10","src":"The Crypto Basic","sentiment":"up","quote":"UpholdがXRP担保のRLUSD融資を開始、Flareの基盤を活用。","note":"thecryptobasic.comは、Upholdが12/10より米国の一部対象州でXRP担保のRLUSD融資(上限$20万、返済期限なし)を開始、担保はFlareのFXRPを介したレンディング市場で運用されると報じた。","link":"https://thecryptobasic.com/2026/12/10/uphold-launches-xrp-backed-rlusd-loans-using-flares-collateral-infrastructure/"},
-    {"date":"2026-12-10","src":"Invezz","sentiment":"down","quote":"XRPが安値から24%反発も不穏なシグナルが影を落とす。","note":"invezz.comは、XRPが年初来安値$0.646から24%反発し$0.79圏まで戻したが、ファンディングレートのマイナス化とホエール売りが反発の持続性に疑問を投げかけていると報じた。","link":"https://invezz.com/sg/news/2026/12/10/xrp-price-rebounds-24percent-but-a-troubling-signal-threatens-its-comeback/"},
   ];
   // 保有と計画。xrp / avgCost / executed / cashJpy / ladderNo はユーザーの申告値なので、指示なしに変えない。
   // ルーティンが更新してよいのは buyZone と stopLine だけ。
