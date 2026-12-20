@@ -218,14 +218,14 @@
 (function(){
   // ===== DATA: 日次ルーティンが書き換えるのはこのブロックだけ =====
   // 文章は毎回「置き換え」る。日時の見出しを付けて前回分に書き足さない。
-  const UPDATED = "2026-12-20 03:06";   // JST
+  const UPDATED = "2026-12-20 21:08";   // JST
   // ライブ取得(CoinGecko)に失敗したときだけ使う値
-  const MARKET = { price: 0.80, chg24h: 6, chg7d: null };
+  const MARKET = { price: 0.79, chg24h: null, chg7d: null };
   // 今の判断を1〜2文(80字程度まで)。毎回まるごと置き換える
   const STANCE = "XRPはショート清算を伴い$0.80まで続伸、$0.71の安値から回復。ただしETF資金流入はゼロが続き、実需の裏付けはなお乏しい。";
   // Claude の見立て。毎回まるごと置き換える。at は書いた時刻(JST)、stance は up / neutral / down
   const CLAUDE_VIEW = {
-    at: "2026-12-20 03:06", stance: "neutral",
+    at: "2026-12-20 21:08", stance: "neutral",
     head: "レバレッジ主導の反発で$0.80まで戻したが、ETF資金流入ゼロが示す実需の弱さは変わらない",
     reasons: [
       "ETFは12/18も純流入ゼロ、12/3以来流入ゼロが継続",
