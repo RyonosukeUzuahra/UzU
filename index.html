@@ -218,19 +218,19 @@
 (function(){
   // ===== DATA: 日次ルーティンが書き換えるのはこのブロックだけ =====
   // 文章は毎回「置き換え」る。日時の見出しを付けて前回分に書き足さない。
-  const UPDATED = "2026-12-24 20:15";   // JST
+  const UPDATED = "2026-12-25 03:07";   // JST
   // ライブ取得(CoinGecko)に失敗したときだけ使う値
-  const MARKET = { price: 0.793, chg24h: 2.4, chg7d: null };
+  const MARKET = { price: 0.79, chg24h: 2.0, chg7d: null };
   // 今の判断を1〜2文(80字程度まで)。毎回まるごと置き換える
-  const STANCE = "XRPは$0.79前後へ反発。ETFの新規資金はなく、$0.80台に定着するまで追いかけない局面。";
+  const STANCE = "XRPは$0.79前後。日足は弱気のままで、$0.80台に定着するまで追いかけない局面。";
   // Claude の見立て。毎回まるごと置き換える。at は書いた時刻(JST)、stance は up / neutral / down
   const CLAUDE_VIEW = {
-    at: "2026-12-24 20:15", stance: "neutral",
-    head: "反発はしたが上抜けは未確認。$0.80台の定着を見るまで待ってよい",
+    at: "2026-12-25 03:07", stance: "neutral",
+    head: "反発中だが流れはまだ弱気。$0.80台の定着を見るまで急がなくてよい",
     reasons: [
-      "短期の勢いは上向きでも、日足の流れは弱気のまま",
-      "現物ETFは12/23も資金の出入りがなく、買いの裏付けがない",
-      "大口が12/18以降9,700万XRP超を買い集めたとの報道は下支え",
+      "主な移動平均を下回り、上には$0.87と$0.91の抵抗がある",
+      "12月の現物ETFは$3,600万の流出超で、買いの裏付けが弱い",
+      "耐量子化の前倒し公表は長期の安心材料。即効性は薄い",
     ],
     risk: "年末の薄商いで$0.80に跳ね返され、$0.73割れへ戻ること",
   };
@@ -248,13 +248,13 @@
     {"date":"2026-11-08","tier":"warn","t":"地政学リスク(イラン・ホルムズ海峡タンカー攻撃)による暗号資産市場全体の急落","s":55,"d":"down","status":"新規の確度の高い進展は確認されていない。地政学リスクによる逆風継続の位置づけに変化はない(複数データソース照会、11/8 09:00)。"},
     {"date":"2026-12-21","tier":"bad","t":"CLARITY Act(米国市場構造法案)の可決可否","s":88,"d":"down","status":"米上院は12/21〜31が年末休会期入りし、年内の再採決は事実上消滅。会期切れとなる2027/1/3までの成立は一層困難との見方が強まっている(blockzeit.com、defirate.com、12月)。"},
     {"date":"2026-12-23","tier":"warn","t":"マクロ環境(米CPI上振れ・FRB利上げ観測・BTC相場全体)","s":55,"d":"down","status":"ビットコインは$49,000近くまで上げた後、$47,000方向へ反落。XRPも上げ幅を縮めた(fxstreet.com、12/23)。"},
-    {"date":"2026-12-24","tier":"warn","t":"テクニカル(短期トレンド・移動平均・デリバティブ)","s":55,"d":"down","status":"$0.80近辺まで反発し短期の勢いは改善。RSIは約45で、日足の弱気の流れは崩れていない(TMGM、cryptonomist、12/24)。"},
+    {"date":"2026-12-24","tier":"warn","t":"テクニカル(短期トレンド・移動平均・デリバティブ)","s":55,"d":"down","status":"XRPは$0.79前後で主な移動平均を下回る。上値は$0.87、次いで50日線の$0.91。RSIは40台半ばへ改善(FXStreet、12/24)。"},
     {"date":"2026-12-21","tier":"warn","t":"現物需要の弱さ(スポット売り優勢・取引所買い比率低下)","s":40,"d":"down","status":"現物の日次出来高が41%減り、Binanceの先物出来高は現物の約5.65倍(12/19までの7日間)。横ばい長期化の懸念(benzinga.com、12/21)。","desc":"レバレッジ主導の値動きとは別に、現物(スポット)市場での実需買いの強さを示す指標。戻りが短期トレーダー主導か実需主導かを見分ける材料となる。"},
-    {"date":"2026-12-23","tier":"warn","t":"NSAの量子暗号(ポスト量子)勧告による暗号資産全面安とXRPの急落","s":40,"d":"down","status":"米下院の4幹部が金融機関に耐量子暗号への移行を要請。XRPLはテスト網で署名鍵を切替済みだが、本番導入には追加開発と投票が必要(thecryptobasic.com、12/23)。","desc":"XRPレジャー固有の脆弱性が実証されたわけではなく、将来の量子コンピュータが現行の暗号方式を破る可能性への先回り的な警戒感が市場全体のリスク回避を招いた構図。Rippleは2028年の完全対応を目標とする量子耐性移行計画(2026/4/20公表)の緊急フェーズを前倒しし、旧方式の署名を段階的に無効化して量子耐性アカウントへ移行させる対応を進めている。実際に量子計算機が鍵を破った事実は確認されておらず、テクニカル要因と連動した心理的な売りが主導とみられる。"},
+    {"date":"2026-12-23","tier":"warn","t":"NSAの量子暗号(ポスト量子)勧告による暗号資産全面安とXRPの急落","s":40,"d":"down","status":"RippleとXRPL財団が対応を前倒し。2027年1月に詳細な工程表、3月末までに署名コードを検証者の投票へ出す計画(cryptotimes.io、12/23)。","desc":"XRPレジャー固有の脆弱性が実証されたわけではなく、将来の量子コンピュータが現行の暗号方式を破る可能性への先回り的な警戒感が市場全体のリスク回避を招いた構図。Rippleは2028年の完全対応を目標とする量子耐性移行計画(2026/4/20公表)の緊急フェーズを前倒しし、旧方式の署名を段階的に無効化して量子耐性アカウントへ移行させる対応を進めている。実際に量子計算機が鍵を破った事実は確認されておらず、テクニカル要因と連動した心理的な売りが主導とみられる。"},
     {"date":"2026-11-22","tier":"warn","t":"XRPレジャーのオンチェーン活動(アクティブユーザー数)の急減","s":42,"d":"down","status":"アクティブユーザー数が25万から9.2万へ約60%急減とXRPScanデータで報告。価格反発下での実需の弱さを示すシグナル(bitcoinfoundation.org、U.Today、11/22)。","desc":"オンチェーンのアクティブユーザー数は投機的トレーディング量と独立した実需の代理指標。価格が安値から戻す局面でのユーザー数急減は、戻りが実需ではなく短期トレーダー主導であることを示唆する。"},
     {"date":"2026-12-22","tier":"warn","t":"レバレッジ清算・フラッシュクラッシュのリスク","s":55,"d":"down","status":"下落局面では買い持ち中心に約$3.76Mが清算。反発後の1時間では$0.66Mのうち$0.62Mが売り持ち(crypto.news、tokenpost.com、12/22)。"},
     {"date":"2026-12-22","tier":"good","t":"ホエール(大口保有者)の動向","s":35,"d":"up","status":"12/18以降に大口が9,700万XRP超を買い集めたとの報道。価格は一時$0.75を割っており、支え切れてはいない(crypto.news、12/22)。"},
-    {"date":"2026-12-24","tier":"warn","t":"現物XRP ETFへの資金流入 & SEC規制明確化","s":58,"d":"down","status":"12/23も純流出入ゼロで、12月中旬から横ばいが続く。新たな買い材料にはなっていない(FXStreet系のTMGM、12/24)。"},
+    {"date":"2026-12-24","tier":"warn","t":"現物XRP ETFへの資金流入 & SEC規制明確化","s":58,"d":"down","status":"現物ETFは12月に入り$3,600万の流出超(11月は$2,100万)。中旬以降は資金の出入りがほぼない(FXStreet、12/24)。"},
     {"date":"2026-12-14","tier":"warn","t":"Blumenthal上院議員、Ripple CEOに対Trumpホワイトハウス舞踏室献金($500万)の説明要求","s":25,"d":"down","status":"民主党Blumenthal議員が12/14付書簡でGarlinghouse CEOに献金の経緯説明を要求、回答期限は2027/1/4。優遇の有無は未確認(coinpaper.com、en.coin-turk.com、12/14〜17)。","desc":"同議員は上院少数派で強制力はなく、任意の情報提供要請にとどまる。XRP価格への直接的な影響は限定的だが、Rippleと政権の関係を巡るガバナンス面のノイズ要因。"},
     {"date":"2026-12-17","tier":"good","t":"Evernorth(Nasdaq:XRPN)のXRP保有拡大と能動運用移行","s":42,"d":"up","status":"11/30時点でXRP保有が5億枚超に増加、Ripple・Kraken・Coinbase・BitGoを実行パートナーに起用し能動運用を開始(finviz.com、ffnews.com、12/15〜17)。","desc":"XRPを財務戦略として大量保有する上場企業(Evernorth等)は株価・資金調達力がXRP価格に連動するため、保有拡大は機関需要の裏付けとなる一方、下落局面では企業側の買い余力を縛る波及経路にもなり得る。"},
     {"date":"2026-10-28","tier":"good","t":"XRPレジャーの決済実需とネットワーク収益構造","s":64,"d":"up","status":"kucoin.com・cryptobriefing.com・coinpaper.com・cryptoslate.comは10/28、Ripple Swell 2026(NYC)でRippleが決済・カストディ・ステーブルコイン・プライムブローカレッジ・トレジャリー事業の拡大により2026年末までに年率$900M規模の製品収益ランレートを見込むと発表したと報道。連携する機関・企業数は年初から3倍の1,700超に達し、RLUSDの市場規模は$2.6Bに達したという。なお同時期の報道はXRP価格が年初来で約-28.8%下落と対比的に伝えている(ランレートは実現済み収益ではない点に留意)(kucoin.com、cryptobriefing.com、複数データソース照会、10/30 03:00)。"},
@@ -273,16 +273,16 @@
   ];
   // 海外メディア。新しい順に最大10件、リンクは実在するものだけ
   const news = [
+    {"date":"2026-12-24","src":"FXStreet (TMGM)","sentiment":"neutral","quote":"XRP、回復の兆しで$0.80に接近","note":"$0.79前後で約2%高。ただし主な移動平均を下回り弱気寄り。上値は$0.87、$0.91と分析。","link":"https://www.fxstreet.com/cryptocurrencies/news/ripple-price-forecast-xrp-advances-near-080-amid-signs-of-recovery-202612241201"},
+    {"date":"2026-12-24","src":"24/7 Wall St.","sentiment":"neutral","quote":"XRPの週足RSIは売られすぎ圏に接近。下げは続くのか","note":"週足の勢いを示す指標が低水準。今週の支持線は12/16終値の$0.73付近と指摘。","link":"https://247wallst.com/investing/cryptocurrency/2026/12/24/xrps-weekly-rsi-is-near-oversold-can-the-price-keep-falling/"},
     {"date":"2026-12-24","src":"TMGM (FXStreet)","sentiment":"neutral","quote":"BTC・ETH・XRPが反発。ETFの資金フローはまちまち","note":"XRP現物ETFは水曜も純流出入ゼロ。XRPは$0.80近辺、RSIは約45で、主な節目を超えるまでは売り手が優位と分析。","link":"https://www.tmgm.com/eng/analysis/market-news/article/crypto-today-bitcoin-ethereum-xrp-rebound-amid-mixed-etf-flows-202612241028"},
     {"date":"2026-12-24","src":"Cryptonomist","sentiment":"down","quote":"XRP、短期は反発も日足の弱気トレンドは継続","note":"XRPはBinanceで$0.7881。短期の勢いは上向いたが日足は弱気。市場心理の指数は13で「極度の恐怖」。","link":"https://en.cryptonomist.ch/2026/12/24/xrp-price-tests-hourly-rebound-meets-bearish-december-24-2026/"},
     {"date":"2026-12-24","src":"CryptoTicker","sentiment":"down","quote":"XRP、第4四半期は47%安。2017年以降で最も弱い","note":"6:52 UTC時点で$0.7857、24時間では2.5%高。四半期の初めからは47.2%の下落。","link":"https://cryptoticker.io/en/weakest-q4-since-2017-xrp-price-down-47-percent/"},
+    {"date":"2026-12-23","src":"CryptoTimes","sentiment":"up","quote":"Ripple、XRPLの耐量子署名の投票を2027年に前倒し","note":"2027年3月末までに署名コードを検証者の審査・投票へ。保有者が今すぐ対応する必要はないと説明。","link":"https://www.cryptotimes.io/2026/12/23/ripple-brings-xrp-ledgers-post-quantum-signature-vote-forward-to-2027/"},
     {"date":"2026-12-23","src":"Blockchain.News","sentiment":"neutral","quote":"XRPは$0.77を維持。先物の買いは続くが現物の商いは薄い","note":"RSIは39.71、MACDはマイナス圏。反発は現物の出来高を欠き、明確なトレンド転換とは言えないと分析。","link":"https://blockchain.news/news/20261223-price-prediction-xrp-077-holds-as-futures-buying-persists"},
     {"date":"2026-12-23","src":"TokenPost","sentiment":"neutral","quote":"アルト現物ETF、HYPEとNEARに資金流入。他は動きなし","note":"米国のXRP現物ETFは12/22の純流出入がゼロだったと報道。","link":"https://tokenpost.com/news/investing/80948"},
     {"date":"2026-12-23","src":"FXStreet","sentiment":"down","quote":"建玉と資金調達率が上昇しても、XRPは不安定","note":"XRPは$0.76前後。先物の建玉増とプラスの資金調達率でも値は定まらず、弱気の圧力が強いと分析。","link":"https://www.fxstreet.com/cryptocurrencies/news/ripple-price-forecast-xrp-wobbles-despite-rising-open-interest-and-funding-rate-202612231517"},
     {"date":"2026-12-23","src":"FXStreet","sentiment":"down","quote":"量子研究で上げたBTC・ETH・XRP、上げ幅を縮小","note":"ビットコインは一時$49,000近くまで上げた後に反落。XRPは$0.70の支持と$0.80の抵抗の間でもみ合いと分析。","link":"https://www.fxstreet.com/cryptocurrencies/news/crypto-today-btc-eth-and-xrp-pull-back-after-anthropics-quantum-security-research-202612231028"},
-    {"date":"2026-12-23","src":"The Crypto Basic","sentiment":"neutral","quote":"BinanceのXRP取引が1時間で62,255件、価格は一時$0.80超え","note":"12日ぶりの活況の中で$0.8013を付けたが、その1時間の終値は$0.7897。05:00 UTC時点は$0.7664。","link":"https://thecryptobasic.com/2026/12/23/binance-records-62255-xrp-trades-in-one-hour-as-price-briefly-tops-0-80/"},
-    {"date":"2026-12-23","src":"The Crypto Basic","sentiment":"neutral","quote":"米議員の耐量子化要請を受け、XRPL検証者が銀行の活用を提案","note":"下院の4幹部が金融機関に移行開始を要請。検証者Vet氏はXRPレジャー活用を主張するが、本番導入は未決定。","link":"https://thecryptobasic.com/2026/12/23/xrp-validator-says-banks-could-use-the-xrp-ledger-to-go-post-quantum-as-us-lawmakers-urge-action/"},
-    {"date":"2026-12-22","src":"crypto.news","sentiment":"neutral","quote":"大口の買い集めとドバイの追い風でも、XRPは$0.75割れ","note":"大口は12/18以降に9,700万XRP超を蓄積。ドバイの規制改定はRLUSDに有利との見方だが、価格は下げた。","link":"https://crypto.news/xrp-price-falls-whale-accumulation-ripple-rlusd-dubai/"},
   ];
   // 保有と計画。xrp / avgCost / executed / cashJpy / ladderNo はユーザーの申告値なので、指示なしに変えない。
   // ルーティンが更新してよいのは buyZone と stopLine だけ。
